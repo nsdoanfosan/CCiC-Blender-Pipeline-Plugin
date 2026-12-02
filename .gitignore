@@ -1,4 +1,5 @@
 
 *.pyc
+btp/_hub_registration.py
 Notes.txt
 Todo.txt

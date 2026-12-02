@@ -1,10 +1,38 @@
 # CC/iClone Blender Pipeline Plugin
 
-> **Kimodo integration fork (modified 2026-07-14):** This fork auto-starts the
-> official Data Link service and handles a GPLv3 `KIMODO_TARGET` request by
-> transferring the single avatar currently selected in iClone. This is paired
-> with the Kimodo integration fork of `cc_blender_tools`. Its automatic local
-> service binds to `127.0.0.1` only.
+This fork integrates the 2.4.4 CC/iClone sender with the Kimodo version of
+`cc_blender_tools`. The Blender client requests an avatar catalog and transfers
+one avatar by project key and Link ID. Kimodo auto-starts the service on
+`127.0.0.1:9333` when the ordinary Data Link auto-start option is off.
+
+### Installing and checking this fork on Windows
+
+Keep the Git checkout at a permanent path and run these commands from its root.
+
+```powershell
+.\InstallScript.ps1 -WhatIf
+# Close CC and iClone. Run in an elevated PowerShell, or launch Install.bat.
+.\InstallScript.ps1
+.\InstallScript.ps1 -WhatIf
+```
+
+For a Git checkout, both hosts' `OpenPlugin\Blender Pipeline Plugin` junctions
+point to the checkout. The final preview should show `Create=False` and an empty
+`Retire` column. Repeating the install on that checkout leaves both links in place.
+Prior packages, including recognized legacy backup folders and dangling links,
+move under each application's `Bin64\Blender Pipeline Plugin Backups` during
+migration. The installer retains recognized Hub product registration declarations
+from the installed package. If it encounters a different Hub declaration it
+stops before changing the installation.
+
+To exercise the sender, start one host with a test avatar. On Windows,
+`Get-NetTCPConnection -State Listen -LocalPort 9333` identifies the listening
+PID. Use the matching Blender add-on's Data Link connection and request the
+avatar catalog with `kimodo_integration.request_avatar_catalog()`. After its
+response, request the returned project key and Link ID through the client.
+Verify the received FBX and JSON and the imported armature, meshes and materials
+in Blender. To check the other host, release port 9333 first. The separate
+Character Sync export uses its own CC bridge and FBX/manifest workflow.
 
 **(Installed in CC4 and iClone 8)**
 
@@ -77,6 +105,14 @@ Known Issues
 
 Changelog
 =========
+
+### 2.4.4
+- Fix for errors due to API changes for Go-CC.
+
+### 2.4.3
+- Fix to Mesh Modify update.
+- Update DataLink UI when not active or visible.
+- Prop motion functions disabled for now.
 
 ### 2.4.2
 - Fix to SubD1 & 2 normal maps on import.
