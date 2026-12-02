@@ -14,9 +14,14 @@
 # You should have received a copy of the GNU General Public License
 # along with CC/iC-Blender-Pipeline-Plugin.  If not, see <https://www.gnu.org/licenses/>.
 
-import RLPy
+import RLPy, os
+from importlib.util import find_spec
 from btp import vars, prefs, error, options, utils, cc, qt, tests, importer, exporter, morph, link, gob, kimodo_integration
 
+# A Reallusion Hub installation includes host/product registration declarations
+# in main.py. The installer preserves that block from the installed package.
+if find_spec("btp._hub_registration") is not None:
+    from btp._hub_registration import module_name, product_name, registry_name, registry_path, rl_plugin
 
 rl_plugin_info = { "ap": "iClone", "ap_version": "8.0" }
 
@@ -27,6 +32,7 @@ BLOCK_UPDATE = False
 def initialize_plugin():
     global BLOCK_UPDATE
     OPTS = options.get_opts()
+    cc.register()
 
     BLOCK_UPDATE = True
 
@@ -190,11 +196,14 @@ def menu_go_b_transformer():
 
 def menu_reload():
     import importlib
-    print("Reloading Scripts...")
+    print("Reloading Scripts ...")
     running, visible = link.link_stop()
     modules = [ vars, prefs, error, options, utils, cc, qt, tests, importer, exporter, morph, link, gob, kimodo_integration ]
+    cc_state = cc.unregister()
     for module in modules:
         importlib.reload(module)
+    cc.register(cc_state)
+    print(cc.get_project_name())
     print("Done Reloading Scripts.")
     print("")
     initialize_plugin()
